@@ -1,5 +1,4 @@
 # SplitSmart
-#### Video Demo: https://youtu.be/0RN26FIvB9s
 #### Description:
 
 SplitSmart is a web application developed as my CS50x final project. It is designed to make sharing expenses among groups of people easier by keeping track of expenses, calculating individual shares, maintaining balances, and suggesting settlements. When friends, roommates, or other groups share costs, it can become difficult to remember who paid, who participated in an expense, and how much each person owes. SplitSmart addresses this problem by organizing shared expenses in one place and helping group members understand their financial obligations.
