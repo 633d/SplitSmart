@@ -1,0 +1,88 @@
+
+{% extends "layout.html" %}
+
+{% block title %}
+Home
+{% endblock %}
+
+{% block main %}
+
+<div class="container py-5">
+    <div class="row align-items-center justify-content-center"
+         style="min-height: 60vh;">
+
+        <div class="col-lg-9 text-center">
+
+            <h1 class="display-3 fw-bold mb-3">
+                Split expenses.
+                <span class="text-success">Stay connected.</span>
+            </h1>
+
+            <p class="lead text-secondary mb-4">
+                Manage shared expenses, track group balances,
+                and figure out who owes whom — all in one place.
+            </p>
+
+            {% if session.get("user_id") %}
+
+                <a href="/groups"
+                   class="btn btn-success btn-lg px-4">
+                    View My Groups
+                </a>
+
+            {% else %}
+
+                <a href="/login"
+                   class="btn btn-success btn-lg px-4 me-2">
+                    Login
+                </a>
+
+                <a href="/register"
+                   class="btn btn-outline-success btn-lg px-4">
+                    Create Account
+                </a>
+
+            {% endif %}
+
+            <div class="row g-3 mt-5 text-start">
+
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold">Shared Expenses</h5>
+                            <p class="text-secondary mb-0">
+                                Record group expenses and track who paid.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold">Clear Balances</h5>
+                            <p class="text-secondary mb-0">
+                                See who owes money and who gets it back.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold">Easy Settlements</h5>
+                            <p class="text-secondary mb-0">
+                                Get suggested payments to settle group debts.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

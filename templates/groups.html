@@ -1,0 +1,93 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Groups{% endblock %}
+
+{% block main %}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-9 col-lg-8">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Your Groups</h2>
+            </div>
+        </div>
+
+        <!-- Create group -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4">
+
+                <h5 class="fw-semibold mb-3">Create a group</h5>
+
+                <form action="/groups" method="post">
+                    <div class="input-group">
+                        <input
+                            class="form-control"
+                            name="name"
+                            placeholder="New Group"
+                            type="text"
+                            aria-label="Group name"
+                            required
+                        >
+
+                        <button class="btn btn-success px-4" type="submit">
+                            Create
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+        <!-- Group list -->
+        <h6 class="text-secondary fw-semibold mb-3">
+            YOUR GROUPS
+        </h6>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+            {% for group in groups %}
+
+                <a
+                    href="/groups/{{ group.id }}"
+                    class="group-link text-decoration-none text-dark"
+                >
+                    <div class="d-flex align-items-center gap-3 p-3">
+
+                        <div class="group-avatar">
+                            {{ group.name[0]|upper }}
+                        </div>
+
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">
+                                {{ group.name }}
+                            </div>
+
+                            <small class="text-secondary">
+                                Open group and view expenses
+                            </small>
+                        </div>
+
+                        <span class="text-secondary fs-5">&rsaquo;</span>
+
+                    </div>
+                </a>
+
+            {% else %}
+
+                <div class="p-4 text-center">
+                    <div class="fw-semibold mb-1">No groups yet</div>
+                    <p class="text-secondary mb-0">
+                        Create your first group to start sharing expenses.
+                    </p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

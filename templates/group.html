@@ -1,0 +1,370 @@
+{% extends "layout.html" %}
+
+{% block title %}
+
+    {{ group.name }}
+
+{% endblock %}
+
+
+{% block main %}
+
+    <div class="mb-4">
+        <a href="/groups" class="text-decoration-none text-success small">
+            &larr; Back to Groups
+        </a>
+
+
+
+        <div class="d-flex justify-content-between align-items-center mt-2">
+            <div>
+                <h1 class="fw-bold mb-1">{{ group.name }}</h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- Group members -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-semibold mb-3">Group Members</h5>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                {% for member in members %}
+                    <span class="badge rounded-pill text-bg-light border px-3 py-2">
+                        {{ member.username }}
+                    </span>
+                {% endfor %}
+            </div>
+
+            <form action="/groups/{{ group.id }}/members" method="POST">
+                <label for="username" class="form-label">
+                    Add a member
+                </label>
+
+                <div class="input-group">
+                    <input
+                        class="form-control"
+                        id="username"
+                        name="username"
+                        placeholder="Enter username"
+                        type="text"
+                        required
+                    >
+
+                    <button class="btn btn-success px-4" type="submit">
+                        Add Member
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Add Expense -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-semibold mb-1">Add Expense</h5>
+            <p class="text-secondary small mb-4">
+                Record a purchase shared by your group.
+            </p>
+
+            <form action="/groups/{{ group.id }}/expenses" method="POST">
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">
+                        Expense description
+                    </label>
+                    <input
+                        class="form-control"
+                        id="description"
+                        name="description"
+                        placeholder="e.g. Dinner, groceries, cab"
+                        type="text"
+                        required
+                    >
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="amount" class="form-label">Amount (₹)</label>
+                        <input
+                            class="form-control"
+                            id="amount"
+                            type="number"
+                            name="amount"
+                            placeholder="0.00"
+                            min="0.01"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="payer" class="form-label">Paid by</label>
+                        <select
+                            class="form-select"
+                            name="payer_id"
+                            id="payer"
+                            required
+                        >
+                            {% for member in members %}
+                                <option value="{{ member.id }}">
+                                    {{ member.username }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <label class="form-label">Split between</label>
+                <p class="text-secondary small">
+                    Select everyone who should share this expense.
+                </p>
+
+                <div class="border rounded-3 p-3 mb-4">
+                    <div class="row g-2">
+                        {% for member in members %}
+                            <div class="col-sm-6">
+                                <label class="d-flex align-items-center gap-2 p-2 rounded">
+                                    <input
+                                        class="form-check-input mt-0"
+                                        type="checkbox"
+                                        name="participants"
+                                        value="{{ member.id }}"
+                                    >
+                                    <span>{{ member.username }}</span>
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <button class="btn btn-success px-4" type="submit">
+                    Add Expense
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Expense History -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-semibold mb-1">Expense History</h5>
+            <p class="text-secondary small mb-3">
+                Purchases recorded by your group.
+            </p>
+
+            {% for expense in expenses %}
+                <div class="d-flex justify-content-between align-items-center gap-3 py-3 border-bottom">
+
+                    <div>
+                        <div class="fw-semibold">
+                            {{ expense.description }}
+                        </div>
+                        <small class="text-secondary">
+                            Paid by {{ expense.payer }}
+                        </small>
+                    </div>
+
+                    <div class="fw-semibold text-nowrap">
+                        ₹{{ "%.2f"|format(expense.amount / 100) }}
+                    </div>
+
+                </div>
+            {% else %}
+                <p class="text-secondary mb-0 py-2">
+                    No expenses recorded yet.
+                </p>
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+    <hr>
+
+
+    <!-- Group Balances -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-semibold mb-1">Group Balances</h5>
+            <p class="text-secondary small mb-3">
+                See where each member stands.
+            </p>
+
+            {% for member in members %}
+                {% set balance = balances[member.id] %}
+
+                <div class="d-flex justify-content-between align-items-center gap-3 py-3 border-bottom">
+
+                    <div class="fw-semibold">
+                        {{ member.username }}
+                    </div>
+
+                    <div class="text-end">
+                        {% if balance > 0 %}
+                            <span class="badge rounded-pill text-bg-success">
+                                Gets back
+                            </span>
+                            <div class="fw-semibold text-success mt-1">
+                                ₹{{ "%.2f"|format(balance / 100) }}
+                            </div>
+
+                        {% elif balance < 0 %}
+                            <span class="badge rounded-pill text-bg-danger">
+                                Owes
+                            </span>
+                            <div class="fw-semibold text-danger mt-1">
+                                ₹{{ "%.2f"|format(-balance / 100) }}
+                            </div>
+
+                        {% else %}
+                            <span class="badge rounded-pill text-bg-light border">
+                                Settled up
+                            </span>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+
+    <!-- Suggested Settlements -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-semibold mb-1">Suggested Settlements</h5>
+            <p class="text-secondary small mb-3">
+                The payments that would help settle the group's outstanding balances.
+            </p>
+
+            {% for settlement in suggested_settlements %}
+                <div class="d-flex align-items-center justify-content-between gap-3 py-3 border-bottom">
+
+                    <div>
+                        <div class="fw-semibold">
+                            {{ usernames[settlement.sender_id] }}
+                        </div>
+                        <small class="text-secondary">
+                            pays {{ usernames[settlement.receiver_id] }}
+                        </small>
+                    </div>
+
+                    <div class="text-end">
+                        <div class="fw-semibold text-success text-nowrap">
+                            ₹{{ "%.2f"|format(settlement.amount / 100) }}
+                        </div>
+                    </div>
+
+                </div>
+            {% else %}
+                <div class="text-center py-3">
+                    <div class="fw-semibold">Everyone is settled up!</div>
+                    <p class="text-secondary small mb-0">
+                        No payments are needed right now.
+                    </p>
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+    <!-- Record Settlement -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-semibold mb-1">Record Settlement</h5>
+
+            <p class="text-secondary small mb-4">
+                Record a payment that has already been made between group members.
+            </p>
+
+            <form action="/groups/{{ group.id }}/settlements" method="POST">
+
+                <div class="row g-3 mb-3">
+
+                    <!-- Sender: currently logged-in user -->
+                    <div class="col-md-6">
+                        <label for="sender" class="form-label">
+                            Paid by
+                        </label>
+
+                        <input
+                            class="form-control"
+                            type="text"
+                            id="sender"
+                            value="{{ session.get('username', 'You') }}"
+                            readonly
+                        >
+
+                        <input
+                            type="hidden"
+                            name="sender_id"
+                            value="{{ session['user_id'] }}"
+                        >
+                    </div>
+
+                    <!-- Receiver -->
+                    <div class="col-md-6">
+                        <label for="receiver" class="form-label">
+                            Paid to
+                        </label>
+
+                        <select
+                            class="form-select"
+                            name="receiver_id"
+                            id="receiver"
+                            required
+                        >
+                            {% for member in members %}
+                                {% if member.id != session['user_id'] %}
+                                    <option value="{{ member.id }}">
+                                        {{ member.username }}
+                                    </option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Payment amount -->
+                <div class="mb-4">
+                    <label for="settlementAmount" class="form-label">
+                        Amount (₹)
+                    </label>
+
+                    <input
+                        class="form-control"
+                        type="number"
+                        name="amount"
+                        id="settlementAmount"
+                        placeholder="0.00"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <button class="btn btn-success px-4" type="submit">
+                    Record Payment
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+{% endblock %}
